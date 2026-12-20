@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KonekQR: Custom QR Code Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="9" height="9" stroke="#18181B" stroke-width="2" />
+          <rect x="4" y="4" width="3" height="3" fill="#18181B" />
+          <rect x="14" y="1" width="9" height="9" stroke="#18181B" stroke-width="2" />
+          <rect x="17" y="4" width="3" height="3" fill="#18181B" />
+          <rect x="1" y="14" width="9" height="9" stroke="#18181B" stroke-width="2" />
+          <rect x="4" y="17" width="3" height="3" fill="#18181B" />
+          <rect x="14" y="14" width="4" height="4" fill="#EA580C" />
+          <rect x="19" y="19" width="4" height="4" fill="#18181B" />
+        </svg>
+        <h1 class="brand-title">KonekQR</h1>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary">
+        <a href="/docs" class="nav-link" data-i18n="navDocs">API Docs</a>
+        <button type="button" id="btn-help" class="btn-secondary" data-i18n="btnGuide">Guide</button>
+        <button type="button" id="btn-reset" class="btn-secondary" data-i18n="btnReset">Reset</button>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="lang-en" class="lang-btn is-active" data-lang="en" aria-pressed="true"
+            aria-label="English">
+            <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true" class="flag-icon">
+              <rect width="18" height="12" fill="#012169" />
+              <path d="M0 0L18 12M18 0L0 12" stroke="#FFFFFF" stroke-width="2.2" />
+              <path d="M0 0L18 12M18 0L0 12" stroke="#C8102E" stroke-width="1.1" />
+              <path d="M9 0V12M0 6H18" stroke="#FFFFFF" stroke-width="3.6" />
+              <path d="M9 0V12M0 6H18" stroke="#C8102E" stroke-width="2" />
+            </svg>
+            <span>EN</span>
+          </button>
+          <button type="button" id="lang-id" class="lang-btn" data-lang="id" aria-pressed="false"
+            aria-label="Bahasa Indonesia">
+            <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true" class="flag-icon">
+              <rect width="18" height="6" y="0" fill="#CE1126" />
+              <rect width="18" height="6" y="6" fill="#FFFFFF" />
+              <rect width="17.2" height="11.2" x="0.4" y="0.4" fill="none" stroke="#18181B" stroke-width="0.6" />
+            </svg>
+            <span>ID</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Controls -->
+    <section class="controls-panel" aria-label="QR Configuration">
+      <form id="qr-form" novalidate>
+        <!-- Mode Selector -->
+        <div class="control-block">
+          <span class="block-label" id="mode-label" data-i18n="blockMode">01 / Payload Mode</span>
+          <div class="mode-tabs" role="tablist" aria-labelledby="mode-label">
+            <button type="button" role="tab" id="tab-url" class="mode-tab is-active" data-mode="url"
+              aria-selected="true" aria-controls="panel-url" data-i18n="tabUrl">
+              URL / Text
+            </button>
+            <button type="button" role="tab" id="tab-wifi" class="mode-tab" data-mode="wifi" aria-selected="false"
+              aria-controls="panel-wifi" data-i18n="tabWifi">
+              Wi-Fi
+            </button>
+            <button type="button" role="tab" id="tab-whatsapp" class="mode-tab" data-mode="whatsapp"
+              aria-selected="false" aria-controls="panel-whatsapp" data-i18n="tabWhatsapp">
+              WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Panel: URL / Text -->
+        <div id="panel-url" class="mode-panel" role="tabpanel" aria-labelledby="tab-url">
+          <div class="field-group">
+            <div class="field-header">
+              <label for="input-content" class="field-label" data-i18n="labelContent">URL or Plain Text</label>
+              <span id="char-count" class="mono-meta">0 / 2000</span>
+            </div>
+            <textarea id="input-content" name="content" class="input-control input-mono" rows="3" maxlength="2000"
+              placeholder="https://example.com"
+              data-i18n-placeholder="placeholderContent">https://konekqr.vercel.app</textarea>
+          </div>
+        </div>
+
+        <!-- Mode Panel: Wi-Fi -->
+        <div id="panel-wifi" class="mode-panel" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+          <div class="field-group">
+            <label for="input-ssid" class="field-label" data-i18n="labelSsid">Network Name (SSID)</label>
+            <input type="text" id="input-ssid" name="ssid" class="input-control input-mono" maxlength="128"
+              placeholder="Studio_Guest_5G" data-i18n-placeholder="placeholderSsid" />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="input-encryption" class="field-label" data-i18n="labelEncryption">Encryption</label>
+              <select id="input-encryption" name="encryption" class="input-control">
+                <option value="WPA" selected>WPA / WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass" data-i18n="optNoPass">None (Open)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="input-wifi-pass" class="field-label" data-i18n="labelWifiPass">Password</label>
+              <input type="text" id="input-wifi-pass" name="password" class="input-control input-mono"
+                placeholder="network-password" data-i18n-placeholder="placeholderWifiPass" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Panel: WhatsApp -->
+        <div id="panel-whatsapp" class="mode-panel" role="tabpanel" aria-labelledby="tab-whatsapp" hidden>
+          <div class="field-group">
+            <label for="input-phone" class="field-label" data-i18n="labelPhone">Phone Number</label>
+            <input type="tel" id="input-phone" name="phone" class="input-control input-mono"
+              placeholder="0812-3456-7890 or +6281234567890" data-i18n-placeholder="placeholderPhone" />
+            <label class="checkbox-row" for="input-convert-id">
+              <input type="checkbox" id="input-convert-id" name="convert_local_id" checked />
+              <span data-i18n-html="labelConvertId">Convert leading <code>0</code> to <code>62</code> (Indonesia)</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label for="input-wa-message" class="field-label" data-i18n="labelWaMessage">Pre-filled Message
+              (Optional)</label>
+            <textarea id="input-wa-message" name="message" class="input-control" rows="2" maxlength="1000"
+              placeholder="Hello, I would like to place an order."
+              data-i18n-placeholder="placeholderWaMessage"></textarea>
+          </div>
+        </div>
+
+        <!-- Visual Customization -->
+        <div class="control-block">
+          <div class="block-header">
+            <span class="block-label" data-i18n="blockColors">02 / Color &amp; Contrast</span>
+            <button type="button" id="btn-swap-colors" class="btn-inline" data-i18n="btnSwapColors">Swap Colors</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="input-fg-hex" class="field-label" data-i18n="labelFg">Foreground</label>
+              <div class="color-combo">
+                <input type="color" id="input-fg-picker" class="color-swatch" value="#18181B"
+                  aria-label="Foreground color picker" />
+                <input type="text" id="input-fg-hex" name="fg_color" class="input-control input-mono" value="#18181B"
+                  maxlength="7" spellcheck="false" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="input-bg-hex" class="field-label" data-i18n="labelBg">Background</label>
+              <div class="color-combo">
+                <input type="color" id="input-bg-picker" class="color-swatch" value="#FFFFFF"
+                  aria-label="Background color picker" />
+                <input type="text" id="input-bg-hex" name="bg_color" class="input-control input-mono" value="#FFFFFF"
+                  maxlength="7" spellcheck="false" />
+              </div>
+            </div>
+          </div>
+
+          <div class="contrast-bar" id="contrast-bar" aria-live="polite">
+            <span class="mono-meta"><span data-i18n="labelContrast">Contrast Ratio:</span> <strong
+                id="contrast-ratio">17.6:1</strong></span>
+            <span id="contrast-warning" class="warning-text" data-i18n="contrastWarning" hidden>
+              Low contrast may prevent mobile cameras from scanning.
+            </span>
+          </div>
+        </div>
+
+        <!-- Error Correction & Logo -->
+        <div class="control-block">
+          <span class="block-label" id="ec-label" data-i18n="blockEcLogo">03 / Redundancy &amp; Logo</span>
+
+          <div class="field-group">
+            <div class="field-header">
+              <span class="field-label" data-i18n="labelEc">Error Correction</span>
+              <span id="ec-lock-note" class="mono-meta" data-i18n="ecLocked" hidden>Locked to H (Logo active)</span>
+            </div>
+            <div class="ec-group" role="radiogroup" aria-labelledby="ec-label">
+              <label class="ec-option">
+                <input type="radio" name="error_correction" value="L" />
+                <span>L (7%)</span>
+              </label>
+              <label class="ec-option">
+                <input type="radio" name="error_correction" value="M" checked />
+                <span>M (15%)</span>
+              </label>
+              <label class="ec-option">
+                <input type="radio" name="error_correction" value="Q" />
+                <span>Q (25%)</span>
+              </label>
+              <label class="ec-option">
+                <input type="radio" name="error_correction" value="H" />
+                <span>H (30%)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="input-logo" class="field-label" data-i18n="labelLogo">Center Logo (Optional, PNG/JPG/WEBP, max 2
+              MB)</label>
+            <div class="logo-upload-row">
+              <input type="file" id="input-logo" name="logo" class="file-input"
+                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+              <button type="button" id="btn-clear-logo" class="btn-secondary" data-i18n="btnRemoveLogo"
+                hidden>Remove</button>
+            </div>
+            <span id="logo-meta" class="mono-meta">No logo attached.</span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right Column: Live Preview Canvas -->
+    <section class="preview-stage" aria-label="Live QR Preview">
+      <div class="preview-toolbar">
+        <span class="block-label" data-i18n="blockOutput">04 / Output Stage</span>
+        <span id="preview-status" class="mono-meta">Ready</span>
+      </div>
+
+      <div class="preview-frame" id="preview-frame">
+        <!-- Empty State -->
+        <div id="state-empty" class="stage-state" hidden>
+          <p class="state-title" data-i18n="emptyTitle">No Payload</p>
+          <p class="state-desc" data-i18n="emptyDesc">Enter a URL, Wi-Fi SSID, or WhatsApp number on the left to
+            generate a preview.</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="state-loading" class="stage-state" hidden>
+          <p class="state-title" data-i18n="loadingTitle">Rendering Matrix</p>
+          <p class="state-desc" data-i18n="loadingDesc">Generating in-memory QR output...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="state-error" class="stage-state state-error" role="alert" hidden>
+          <p class="state-title" data-i18n="errorTitle">Generation Error</p>
+          <p id="error-message" class="state-desc">Unable to generate QR code.</p>
+        </div>
+
+        <!-- Ready State -->
+        <div id="state-ready" class="qr-card">
+          <img id="qr-preview-img" src="" alt="Generated QR code preview" width="320" height="320" />
+        </div>
+      </div>
+
+      <!-- Encoded Payload Readout -->
+      <div class="payload-box">
+        <div class="field-header">
+          <span class="field-label" data-i18n="labelPayload">Encoded Payload</span>
+          <button type="button" id="btn-copy-payload" class="btn-inline" data-i18n="btnCopy">Copy Payload</button>
+        </div>
+        <pre id="payload-readout" class="payload-readout">https://konekqr.vercel.app</pre>
+      </div>
+
+      <!-- Export Controls -->
+      <div class="export-bar">
+        <div class="format-select" role="radiogroup" aria-label="Export Format">
+          <label class="format-option">
+            <input type="radio" name="output_format" value="png" checked />
+            <span>PNG (1024px+)</span>
+          </label>
+          <label class="format-option">
+            <input type="radio" name="output_format" value="svg" />
+            <span data-i18n="optSvg">SVG Vector</span>
+          </label>
+        </div>
+
+        <button type="button" id="btn-download" class="btn-primary">
+          Download PNG
+        </button>
+      </div>
+      <p id="svg-logo-note" class="mono-meta" data-i18n="svgLogoNote" hidden>
+        Note: SVG export embeds your uploaded raster logo as base64. Use PNG for pure raster print.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a href="/docs" class="footer-link" data-i18n="footerDocs">OpenAPI / Swagger</a>
+    </div>
+  </footer>
+
+  <!-- First-Time Instructions Modal -->
+  <div id="intro-modal" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="modal-header">
+        <div>
+          <span class="block-label" data-i18n="introEyebrow">00 / Quick Start</span>
+          <h2 id="intro-title" class="modal-title" data-i18n="introTitle">Welcome to KonekQR</h2>
+        </div>
+        <button
+          type="button"
+          id="intro-close"
+          class="modal-close"
+          aria-label="Close guide"
+          data-i18n-aria-label="introCloseLabel"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-summary" data-i18n="introSummary">
+          KonekQR is a stateless QR code studio. Every QR code is generated directly in memory with zero database, zero tracking redirects, and zero ads.
+        </p>
+
+        <h3 class="modal-subtitle" data-i18n="introHowTitle">How to Use</h3>
+        <ol class="modal-steps">
+          <li data-i18n-html="introStep1">
+            <strong>Choose a mode:</strong> Encode a URL or plain text, Wi-Fi credentials, or a pre-filled WhatsApp link.
+          </li>
+          <li data-i18n-html="introStep2">
+            <strong>Customize safely:</strong> Pick foreground and background hex colors (checked for camera contrast) and optionally upload a center logo.
+          </li>
+          <li data-i18n-html="introStep3">
+            <strong>Verify and export:</strong> Inspect the live preview and encoded payload on the right, then download as 1024px+ PNG or vector SVG.
+          </li>
+        </ol>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="intro-start" class="btn-primary" data-i18n="introStartBtn">
+          Start Creating
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js" defer></script>
+</body>
+
+</html>
